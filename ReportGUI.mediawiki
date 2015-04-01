@@ -1,5 +1,3 @@
-[[Category:tools]]
-
 ==Overview==
 ReportGUI is a graphical front-end for the BBF [[Report Tool]] to generate reports from CWMP XML data files, running under Windows (XP, Vista, 7). See screen shot below:
 
