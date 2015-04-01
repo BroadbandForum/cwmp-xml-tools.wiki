@@ -22,5 +22,3 @@ The URNs and numbers indicate where the various objects and parameters were orig
 The ''BBF Report Tool'' supports many options, e.g. to control the report format, to highlight the differences between two files, or to request more pedantic warnings.  ''report.pl --help'' outputs an explanation of all of the options.  The options are also listed [https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/Report_Tool/index.html here].
 
 The BBF ''Report Tool'' was written by and is maintained by [[User:Wlupton|William Lupton]].
-
-[[Category:tools]]
