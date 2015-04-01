@@ -1,0 +1,103 @@
+* several tools are needed; they are considered separately here, even though several functions might be combined into a single tool
+
+* [[William's report.pl tool]] serves as a working example from which requirements can be derived
+
+== DM Instance Report Tool Requirements ==
+
+=== Scope ===
+
+* reads DM instance documents and generate reports in various formats
+
+=== Wish List ===
+
+* allow DM instance document to be specified
+
+* allow report format to be specified
+** HTML
+** Excel?
+** Word?
+** schema?
+** text?
+
+* allow specification of what is to be reported
+** parameter and object definitions
+** active notification requirements
+** profile definitions
+
+* allow control over scope of what is to be reported
+** all items, including those defined in imported files
+** only items defined in the file specified on the command line
+
+* read DM instance, (recursively) resolving all imported items (bibliographic references, data types, components and models)
+** check that imported files have the expected ''spec''
+** ensure the correct [[William's report.pl tool#Namespaces|namespace behavior]] for imported items
+** guard against multiple imports of the same file
+** guard against recursive component references
+** implies a search path mechanism?
+
+* generate report of the specified format
+
+== DM Instance Lint Tool Requirements ==
+
+=== Scope ===
+
+* reads DM instance documents and reports on invalid or questionable constructs
+
+* note: can it be assumed that the document is schema compliant, or should the tool include schema verification?
+
+=== Wish List ===
+
+* allow DM instance document to be specified
+
+* allow level of checking to be specified ("pedantic")
+
+* read DM instance (as for report tool)
+
+* output warnings for the following
+** duplicate bibliographic references
+** ambiguous bibliographic references
+** missing NumberOfEntries parameters
+** item (data type, component, parameter, object, profile) re-definition
+** empty descriptions?
+** tab characters in item descriptions
+** invalid bibrefs in descriptions
+** unrecognised <nowiki>{{xxx}}</nowiki> description templates
+** invalid item references in description templates, e.g. <nowiki>{{param}}</nowiki>
+** string parameter with no maximum length specified, or with unnecessary maximum length specified
+** default invalid for data type, e.g. invalid enumeration or doesn't match pattern
+** default invalid in context, e.g. object default in static object
+** profiles that reference invalid items (parameters or objects)
+** profiles that specify invalid access, e.g. write for a read-only parameter
+
+== DM Instance Diff Tool Requirements ==
+
+=== Scope ===
+
+* reads two DM instance documents and (intelligently) reports on the differences between them
+
+=== Wish List ===
+
+* allow DM instance documents to be specified
+
+* read DM instances (as for report tool)
+
+* report on the following
+** item (document, data type, component, model, parameter, object, enumeration, pattern, profile etc) description changed
+** item (data type, component, model, parameter, object, enumeration, pattern, profile etc) added
+** item attribute (access, minEntries, maxEntries, status, minLength, maxLength, minInclusive, maxEnclusive, default etc) changed
+
+* note: report format could be specified as for the report tool; for example, HTML report could use font color (etc) to indicate deleted and inserted description text, or to indicate obsoleted or added enumerations
+
+== DM Instance Excel Conversion Tool Requirements ==
+
+=== Scope ===
+
+* reads DM instance document and converts to easily editable Excel document
+
+* reads further edited Excel document and converts back to DM instance document
+
+* note: export to Excel this might be handled by the report tool
+
+=== Wish List ===
+
+* TBD (might want the conversion back to DM instance to be a merge that detects the changes that were made in Excel and merges them back into a new version of the original document; that way the Excel wouldn't need to contain all the information in the DM instance)

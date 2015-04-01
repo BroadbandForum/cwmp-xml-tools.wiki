@@ -1,0 +1,32 @@
+== Manage SVN accounts ==
+
+In order to check in/out the source code for the tools, you will need an SVN account.  You can create or update your SVN account via the links below.
+
+* [https://tr69xmltool.iol.unh.edu/external/newuser.php Create a new SVN account] (hint: if you want to use the same username for both SVN and editing wiki pages, don't use your email address because wiki usernames don't permit "@" characters)
+* [https://tr69xmltool.iol.unh.edu/external/updateuser.php Change your SVN password]
+
+== Install SVN client ==
+
+If you run a Unix-like Operating System, an SVN command-line client is probably already installed.  Under Windows, you might want to use [http://en.wikipedia.org/wiki/TortoiseSVN TortoiseSVN].
+
+== Check out source code ==
+
+You can check out the full source code with the command below.
+
+<pre>
+svn checkout https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools
+</pre>
+
+== Check in source code ==
+
+You can check in your changes with the following command.  Please remember to always comment your changes.
+
+<pre>
+svn commit --username [USERNAME] -m "YOUR CHANGES/COMMENTS" [files]
+</pre>
+
+== Browse the source code ==
+
+You can browse the source code online with the link below.  You will need your SVN username and password to do this.  Note, this is not the recommended way to get the project's source code, you should use the ''svn checkout'' command above to do that.  
+
+* [https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools SVN web interface]

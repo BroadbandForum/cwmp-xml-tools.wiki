@@ -1,0 +1,530 @@
+* a version of this tool has been uploaded to the [[SVN Repository]] (in a ''Report_Tool'' sub-directory)
+
+* the tool, ''report.pl'', is written in perl; there are also standalone Windows Cygwin and native binaries ''report.cygwin.exe'' and ''report.exe'' (which should always be in sync with the perl version)
+
+* for reference, the [[#Manual page|manual page]] is given below
+
+== Summary ==
+
+* the tool processes one or more DM instance documents in order to build an internal node tree
+
+* the node tree is then traversed in order to generate a report in a requested format, e.g. ''html'', ''tab'', ''text'', ''xls'', ''xml'', ''xsd''
+
+* various sanity checks are also performed, e.g. to warn of missing bibliographic references, missing string lengths, inappropriate defaults, or invalid items in profiles
+
+* the sanity checks can be thought as a ''sanity'' report type (just another way of traversing the node tree), as can additional ''special'' processing that checks for things like missing bibliographic references or parameters that might want to be added to a profile
+
+* the tool includes aspects of the proposed [[Requirements#DM Instance Report Tool Requirements|report]], [[Requirements#DM Instance Lint Tool Requirements|lint]] and [[Requirements#DM Instance Diff Tool Requirements|diff]] tools
+
+* see BBF contribution [http://www.broadband-forum.org/bin/c5i?mid=4&rid=5&gid=0&k1=26049 bbf2009.013.00] for tutorial information
+
+== Examples ==
+
+=== Simple ===
+
+* the simplest usage is just to provide a single DM instance document
+
+ % ./report.pl tr-106-1-2.xml 
+ urn:broadband-forum-org:tr-106-1-2: 2
+ urn:broadband-forum-org:tr-106-1-1: 11
+ urn:broadband-forum-org:tr-106-1-0: 128
+ urn:broadband-forum-org:tr-143-1-0: 49
+
+* this generates no report, so just checks for errors, and reports the number of items per specification
+
+* although only a single file was specified, it of course imports definitions from other files, so the above is just saying that there are 128 items from TR-106, 11 from TR-106 Amendment 1 (these were the TR-111 additions), 49 from TR-143, and 2 from TR-106 Amendment 2
+
+=== HTML report ===
+
+* to generate an HTML report
+
+ % ./report.pl --report html tr-106-1-2.xml >tr-106-1-2.html 
+ urn:broadband-forum-org:tr-106-1-2: 2
+ urn:broadband-forum-org:tr-106-1-1: 11
+ urn:broadband-forum-org:tr-106-1-0: 128
+ urn:broadband-forum-org:tr-143-1-0: 49
+
+* this is exactly the same as the previous example, except that this time the report type is ''html'' rather than the default of ''null''
+
+* the report is as follows
+
+<pre>
+<html>
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="content-type">
+    <title>urn:broadband-forum-org:tr-106-1-2</title>
+    <style>...
+  </head>
+  <body>
+    <table border="1" cellpadding="2" cellspacing="2">
+      <tbody>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th class="c">Write</th>
+          <th>Description</th>
+          <th class="c">Object Default</th>
+          <th class="c">Version</th>
+          <!-- <th class="c">Spec</th> -->
+	</tr>
+        <tr>
+          <td class="o">Device:1.2</td>
+          <td class="o">model</td>
+          <td class="oc">-</td>
+          <td class="o">&lt;Empty&gt;</td>
+          <td class="oc">-</td>
+          <td class="oc">1.2</td>
+          <!-- <td class="oc">urn:broadband-forum-org:tr-106-1-2</td> -->
+	</tr>
+        <tr>
+          <td class="o">Device. </td>
+          <td class="o">object</td>
+          <td class="oc">-</td>
+          <td class="o">The top-level object for a Device.</td>
+          <td class="oc">-</td>
+          <td class="oc">1.0</td>
+          <!-- <td class="oc">urn:broadband-forum-org:tr-106-1-0</td> -->
+	</tr>
+        <tr>
+          <td class="p">DeviceSummary</td>
+          <td class="p">string (1024)</td>
+          <td class="pc">-</td>
+          <td class="p">See [TR-106] section 3.7.</td>
+          <td class="pc">-</td>
+          <td class="pc">1.0</td>
+          <!-- <td class="pc">urn:broadband-forum-org:tr-106-1-0</td> -->
+	</tr>
+        ...
+      </tbody>
+    </table>
+  </body>
+</html>
+</pre>
+
+=== Other reports ===
+
+* other report types are easily supported; for example the following code is all that is needed for the ''text'' report (admittedly a very simple one)
+
+<pre>
+sub text_node
+{
+    my ($node, $indent) = @_;
+
+    if (!$indent) {
+        print "$node->{spec}\n";
+    } else {
+        my $type = type_string($node->{type}, $node->{syntax});
+        print "  "x$indent . "$type $node->{name} " .
+            ($node->{access} eq 'readWrite' ? '(W) ' : '') .
+            ($node->{model} ? ($node->{model} . ' ') : '') .
+            version($node->{majorVersion}, $node->{minorVersion}) . "\n";
+    }
+}
+</pre>
+
+* this generates the following output
+
+ % ./report.pl --report text tr-106-1-2.xml | less
+ ...
+ urn:broadband-forum-org:tr-106-1-2
+  model Device:1.2 1.2
+    object Device. 1.0
+      string(1024) DeviceSummary 1.0
+      object Services. 1.0
+      object DeviceInfo. 1.0
+        string(64) Manufacturer 1.0
+        string(6) ManufacturerOUI 1.0
+        string(64) ModelName 1.0
+ ...
+
+* the essential point is that each report type is just a different way of processing the node tree; usually this will result in outputting some representation of the node tree, but it doesn't have to, e.g. the ''sanity'' report outputs only error messages
+
+=== Detecting changes ===
+
+* as the tool generates the node tree, it has to detect and handle item modifications
+
+* for example, consider the checkered history of ''Device.LAN.IPPingDiagnostics.DSCP''
+
+* tr-106-1-0.xml (errors that need fixing are shown in '''bold''')
+ <object name="LAN.IPPingDiagnostics." access="readOnly" minEntries="1" maxEntries="1">
+   <description>This object '''is''' defines access to an IP-layer ping test for the default IP interface.</description>
+   ...
+   <parameter name="DSCP" access="readWrite">
+     <description>DiffServ codepoint to be used for the test packets.  By default the CPE '''should''' set this value to zero.</description>
+     <syntax>
+       <unsignedInt>
+         <range minInclusive="0" maxInclusive="'''64'''"/>
+       </unsignedInt>
+     </syntax>
+   </parameter>
+
+* tr-106-1-1.xml (note that the errors have been fixed)
+ <object base="LAN.IPPingDiagnostics." access="readOnly" minEntries="1" maxEntries="1">
+   <description action="replace">This object defines access to an IP-layer ping test for the default IP interface.</description>
+   ...
+   <parameter base="DSCP" access="readWrite">
+     <description action="replace">DiffServ codepoint to be used for the test packets.  By default the CPE '''SHOULD''' set this value to zero.</description>
+     <syntax>
+       <unsignedInt>
+         <range minInclusive="0" maxInclusive="'''63'''"/>
+       </unsignedInt>
+     </syntax>
+   </parameter>
+
+* the ''verbose'' option shows what the tool is doing (many lines of output have been deleted)
+
+ % ./report.pl --verbose tr-106-1-2.xml
+ parsing file: tr-106-1-2.xml
+ added model {tr-106-1-2}Device:1.2
+ parsing file: tr-106-1-1.xml
+ added model {tr-106-1-1}Device:1.1
+ parsing file: tr-106-1-0.xml
+ added model {tr-106-1-0}Device:1.0
+ parsing file: tr-106-1-0-types.xml
+ added model {tr-106-1-1}Device:1.0 = {tr-106-1-0}Device:1.0
+ parsing file: tr-143-1-0.xml
+ added model {tr-143-1-0}Device:1.2
+ added model {tr-143-1-0}InternetGatewayDevice:1.3
+ added model {tr-143-1-0}Device:1.1 = {tr-106-1-1}Device:1.1
+ parsing file: tr-098-1-1.xml
+ added model {tr-098-1-1}InternetGatewayDevice:1.2
+ added model {tr-143-1-0}InternetGatewayDevice:1.2 = {tr-098-1-1}InternetGatewayDevice:1.2
+ added model {tr-106-1-2}_Device:1.2 = {tr-143-1-0}Device:1.2
+ '''Device.LAN.IPPingDiagnostics.: description: changed'''
+ '''Device.LAN.IPPingDiagnostics.DSCP: description: changed'''
+ '''Device.LAN.IPPingDiagnostics.DSCP: maxInclusive: 64 -> 63'''
+ {tr-106-1-2}_Device:1.2: model loaded
+
+* it is clear, therefore, that the tool knows ''exactly'' what changed in each version of a data model, and so reports could theoretically include this information
+
+* the tool currently reports this information only via the above verbose output or (as XML comments) in XML reports
+
+ % ./report.pl --report xml tr-106-1-1.xml
+ <object base="Device.LAN.IPPingDiagnostics." access="readOnly" minEntries="1" maxEntries="1">
+   <!-- '''changed: description''' -->
+   <!--
+   '''0,0c0,0'''
+   '''&lt; This object is defines access to an IP-layer ping test for the default IP interface.'''
+   '''___'''
+   '''&gt; This object defines access to an IP-layer ping test for the default IP interface.'''
+   -->
+   <description action="replace">This object defines access to an IP-layer ping test for the default IP interface.</description>
+   ...
+   <parameter base="DSCP" access="readWrite">
+     <!-- '''changed: description, syntax(maxInclusive)''' -->
+     <!--
+     '''0,0c0,0'''
+     '''&lt; DiffServ codepoint to be used for the test packets.  By default the CPE should set this value to zero.'''
+     '''___'''
+     '''&gt; DiffServ codepoint to be used for the test packets.  By default the CPE SHOULD set this value to zero.'''
+     -->
+     <description action="replace">DiffServ codepoint to be used for the test packets.  By default the CPE SHOULD set this value to zero.</description>
+     <syntax>
+       <unsignedInt>
+         <range minInclusive="0" maxInclusive="63"/>
+       </unsignedInt>
+     </syntax>
+   </parameter>
+
+* it is easy to see how this information could be presented (for example) as color-coded HTML, e.g. (this is a manually-generated example)
+
+{| cellpadding="1" border="1"
+! Name !! Type !! Write !! Description !! Default !! Version
+|- style="background:#ffff99"
+| Device.LAN.IPPingDiagnostics. || object || - || This object <strike style="color:red">is</strike> defines access to an IP-layer ping test for the default IP interface. || - || 1.0
+|-
+| DSCP || unsignedInt[0:<u style="color:blue">63</u><strike style="color:red">64</strike>] || W || DiffServ codepoint to be used for the test packets.  By default the CPE <u style="color:blue">SHOULD</u><strike style="color:red">should</strike> set this value to zero. || - || 1.0
+|}
+
+== Namespaces ==
+
+* each DM instance defines its own namespace; perhaps the namespace would be better defined by the top-level ''spec'' attribute, but the tool cannot rely on this being set appropriately, so it has to use the file name
+
+* note that, for a given run of the tool, it can be assumed that the file name unambiguously identifies an actual file, since it can be assumed that a search path is used for locating files
+
+* therefore, when the tool reports the name of a top-level item, i.e. a data type, component or model, it always uses the syntax of these examples
+
+ added dataType {tr-106-1-0-types}IPAddress
+ added component {tr-106-1-2}ManagementServer
+ added model {tr-106-1-2}Device:1.2
+
+* the part within the curly braces is derived from the file name, not from the spec, but more thought is needed here, since it should probably be possible to locate files either via URI or via search path
+
+* another consideration is that it is legal for more than one file to have the same spec, and it is presumably legal for two files with the same spec both to contain a top-level item with the same name
+
+* note that bibliographic references are regarded as being in a global namespace
+
+* when a definition is imported from another file, the behavior should be as though that definition was being added to the current file's namespace, possibly under a different name (necessary in order to avoid naming conflicts
+
+* for example, consider ''tr-106-1-2.xml'' and how it handles ''ManagementServer'' (only the relevant lines have been retained)
+
+<pre>
+<?xml version="1.0" encoding="UTF-8"?>
+...
+<dm:document xmlns:dm="urn:broadband-forum-org:cwmp:datamodel-1-0"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="urn:broadband-forum-org:cwmp:datamodel-1-0 cwmp-datamodel.xsd"
+             spec="urn:broadband-forum-org:tr-106-1-2">
+
+  <import file="tr-106-1-1.xml" spec="urn:broadband-forum-org:tr-106-1-1">
+    <component name="_ManagementServer" ref="ManagementServer"/>
+  </import>
+
+  <import file="tr-143-1-0.xml" spec="urn:broadband-forum-org:tr-143-1-0">
+    <model name="_Device:1.2" ref="Device:1.2"/>
+  </import>
+
+  <component name="ManagementServerDiffs">
+    <object base="ManagementServer." access="readOnly" minEntries="1" maxEntries="1">
+      <parameter base="PeriodicInformTime" access="readWrite">
+        <description action="replace">...
+      </parameter>
+    </object>
+  </component>
+
+  <component name="ManagementServer">
+    <component ref="_ManagementServer"/>
+    <component ref="ManagementServerDiffs"/>
+  </component>
+
+  <model name="Device:1.2" base="_Device:1.2">
+    <component path="Device." ref="ManagementServerDiffs"/>
+  </model>
+</dm:document>
+</pre>
+
+* before importing anything from ''tr-106-1-1.xml'', the top-level items are
+** component: ''ManagementServerDiffs''
+** component: ''ManagementServer''
+** model: ''Device:1.2''
+
+* then the following top-level items are imported from ''tr-106-1-1.xml''
+** component: ''ManagementServer'' as ''_ManagementServer''
+** model: ''Device:1.2'' as ''_Device:1.2''
+
+* different local names have to be used for the imported items, in order to avoid name conflicts and ambiguity
+
+* it can be seen that both ''tr-106-1-1.xml'' and ''tr-106-1-2.xml'' define the ''ManagementServer'' component and the ''Device:1.2'' model; this isn't a problem, but it is potentially confusing
+
+== Multiple files on the command line? ==
+
+* why allow multiple files to be specified on the command line?
+
+* if just generating a report this isn't necessary, since the DM instance will import all the definitions that it needs
+
+* however, when comparing two instances it clearly is necessary; the existing tool doesn't have an explicit ''diff'' mode but, as already noted, it has to be capable of noting changes between data model versions
+
+* some of the command line options were used when originally generating the normative TR-106 XML; these options probably have no role in any new tool; however some concepts can probably be carried over into the new ''diff'' tool
+
+* for example, the following commands were used to convert from the full (''replacement'', to use the PD-148 term) data models of TR-106, TR-106 Amendment 1, TR-143 and WT-106v3.02 to the incremental data models of the normative DM instances (the commands have been somewhat simplified)
+
+ ./report.pl --autobase --ignore Internet --report xml TR-106t.xml \
+             >TR-106t-dev.xml
+ ./report.pl --autobase --ignore Internet --report xml TR-106t.xml \
+             TR-106.xml >TR-106-dev.xml
+ ./report.pl -autobase --ignore Internet --report xml TR-106t.xml \
+             TR-106.xml TR-106-Amendment-1.xml >TR-106-Amendment-1-dev.xml
+ ./report.pl --autobase --ignore Internet --report xml TR-106t.xml \
+             TR-106.xml TR-106-Amendment-1.xml TR-143d.xml >TR-143d-dev.xml
+ ./report.pl --autobase --ignore Internet --report xml TR-106t.xml \
+             TR-106.xml TR-106-Amendment-1.xml TR-143d.xml WT-106v3.02.xml \
+             >WT-106v3.02-dev.xml
+
+* the important points here are as follows
+** '''autobase''' converts ''name="xxx"'' to ''base="xxx"'' if ''xxx'' has already been defined; this allows two definitions of the same item to be processed (normally this would be illegal, since normally ''name'' can be used only for the initial definition, and ''base'' for any subsequent modification)
+** '''ignore''' ignores ''InternetGatewayDevice'' definitions, necessary here because TR-143 defines versions of both the ''Device'' and the ''InternetGatewayDevice'' Root Objects
+** '''report''' specifies that an XML report should be generated; this report is a DM instance that contains only the changes made by the last file on the command line
+
+* so, as noted above, the logic is very similar to that of a general ''diff'' tool
+
+== Manual page ==
+
+* this manual page will be updated occasionally; refer to the tool itself for the up-to-date manual page (''pod2text report.pl'')
+
+ NAME
+    report.pl - generate report on TR-069 DM instances (data model
+    definitions)
+
+ SYNOPSIS
+    report.pl [--autobase] [--canonical] [--debugpath=pattern("")]
+    [--dtprofile=s]... [--dtspec[=s]] [--help] [--ignore=pattern("")]
+    [--importsuffix=string("")] [--lastonly] [--marktemplates]
+    [--noautomodel] [--nocomments] [--nolinks] [--nomodels] [--noprofiles]
+    [--objpat=pattern("")] [--pedantic[=i(1)]] [--quiet]
+    [--report=html|(null)|tab|text|xls|xml|xml2|xsd]
+    [--special=deprecated|normative|notify|obsoleted|profile|rfc]
+    [--thisonly] [--ugly] [--upnpdm] [--verbose] [--writonly] DM-instance...
+
+    *   cannot specify both --report and --special
+
+ DESCRIPTION
+    The files specified on the command line are assumed to be XML TR-069
+    data model definitions compliant with the *cwmp:datamodel* (DM) XML
+    schema.
+
+    The script parses, validates (ahem) and reports on these files,
+    generating output in various possible formats to *stdout*.
+
+ OPTIONS
+    --autobase
+        causes automatic addition of base attributes when models, parameters
+        and objects are re-defined, and suppression of redefinition warnings
+        (useful when processing auto-generated data model definitions)
+
+    --canonical
+        affects only the xml2 report; causes descriptions to be processed
+        into a canonical form that eases comparison with the original
+        Microsoft Word descriptions
+
+    --debugpath=pattern("")
+        outputs debug information for parameters and objects whose path
+        names match the specified pattern
+
+    --dtprofile=s...
+        affects only the xml2 report; can be specified multiple times;
+        defines names of profiles to be used to generate an example DT
+        instance
+
+    --dtspec=s
+        affects only the xml2 report; has an affect only when --dtprofile is
+        also present; specifies the value of the top-level spec attribute in
+        the generated DT instance; if not specified, the spec defaults to
+        urn:example-com:device-1-0-0
+
+    --help
+        requests output of usage information
+
+    --ignore
+        specifies a pattern; data models whose names begin with the pattern
+        will be ignored
+
+    --importsuffix=string("")
+        specifies a suffix which, if specified, will be appended (preceded
+        by a hyphen) to the name part of any imported files in b<xml>
+        reports
+
+    --lastonly
+        reports only on items that were defined or modified in the last file
+        that was specified on the command line
+
+        note that the xml report always does something similar but might not
+        work properly if this option is specified
+
+    --marktemplates
+        mark selected template expansions with &&&& followed by the template
+        name and a colon
+
+    --noautomodel
+        disables the auto-generation, if no model element was encountered,
+        of a Components model that references each component
+
+    --nocomments
+        disables generation of XML comments showing what changed etc
+        (--verbose always switches it off)
+
+    --nolinks
+        affects only the html report; disables generation of hyperlinks
+        (which makes it easier to import HTML into Word documents)
+
+    --nomodels
+        specifies that model definitions should not be reported
+
+    --noprofiles
+        specifies that profile definitions should not be reported
+
+    --objpat=pattern
+        specifies an object name pattern (a regular expression); objects
+        that do not match this pattern will be ignored (the default of ""
+        matches all objects)
+
+    --pedantic=[i(1)]
+        enables output of warnings to *stderr* when logical inconsistencies
+        in the XML are detected; if the option is specified without a value,
+        the value defaults to 1
+
+    --quiet
+        suppresses informational messages
+
+    --report=html|(null)|tab|text|xls|xml|xml2|xsd
+        specifies the report format; one of the following:
+
+        html
+            HTML document; see also --nolinks
+
+        null
+            no output; errors go to *stdout* rather than *stderr* (default)
+
+        tab tab-separated list, one object or parameter per line
+
+        text
+            indented text
+
+        xls Excel XML spreadsheet
+
+        xml DM XML containing only the changes made by the final file on the
+            command line; see also --autobase and --lastonly
+
+        xml2
+            XML that is similar to the input but with all imports resolved;
+            by default is DM XML; use --dtprofile, optionally with --dtspec,
+            to generate DT XML for the specified profiles; use --canonical
+            to generate canonical and more easily compared descriptions
+
+        xsd W3C schema
+
+    --special=normative|notify|profile|rfc
+        performs special checks, most of which assume that several versions
+        of the same data model have been supplied on the command line, and
+        many of which operate only on the highest version of the data model
+
+        normative
+            check which model, object, parameter or profile descriptions
+            contain inappropriate use of normative language, i.e. lower-case
+            normative words, or MAY NOT; the output is the full path names
+            of all such items, together with the offending descriptions with
+            the normative words surrounded by pairs of asterisks
+
+        notify
+            check which parameters in the highest version of the data model
+            are not in the "can deny active notify request" table; the
+            output is the full path names of all such parameters, one per
+            line
+
+        profile
+            check which parameters defined in the highest version of the
+            data model are not in profiles; the output is the full path
+            names of all such parameters, one per line
+
+        rfc check which model, object, parameter or profile descriptions
+            mention RFCs without giving references; the output is the full
+            path names of all such items, together with the offending
+            descriptions with the normative words surrounded by pairs of
+            asterisks
+
+    --thisonly
+        outputs only definitions defined in the files on the command line,
+        not those from imported files
+
+    --upnpdm
+        transforms output (currently HTML only) so it looks like a UPnP DM
+        (Device Management) data model definition
+
+    --ugly
+        disables some prettifications, e.g. inserting spaces to encourage
+        line breaks, and omitting the spec column in HTML reports
+
+    --verbose
+        enables verbose output
+
+    --writonly
+        reports only on writable parameters (should, but does not, suppress
+        reports of read-only objects that contain no writable parameters)
+
+ LIMITATIONS
+    This script is only for illustration of concepts and has many
+    shortcomings.
+
+ AUTHOR
+    William Lupton <wlupton@2wire.com>
+
+    $Date: 2009/02/06 $

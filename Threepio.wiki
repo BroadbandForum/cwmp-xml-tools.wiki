@@ -1,0 +1,32 @@
+[[Category:Tools]]
+[[Category:UNH-IOL]]
+A "Protocol Droid" for converting BBF-style XML to other formats, including HTML.
+==Overview==
+*The Threepio XML Tools framework was created by [[user:IOLjhoule|Jeff Houle]] at the [[:Category:UNH-IOL|UNH-IOL]].
+
+*Threepio takes Broadband Forum XML as input, and outputs it in different formats.
+
+*Threepio serves as the basis of multiple applications, including [[TRminator]].
+
+== Input Types ==
+Tools built on Threepio take "Broadband Forum XML" as input.
+Primarily, it has been used for CWMP Data Models from documents including:
+* TR-069
+* TR-181
+* TR-157
+
+== Output Types ==
+Threepio is able to output in multiple formats:
+* XML
+* HTML
+* Vendor-Proprietary formats
+
+== Source Code ==
+The source code for Threepio is available with the source of [[TRminator]].
+
+== Executables ==
+Threepio is only a framework, and does not have any executables of its own.
+
+The Threepio source code includes source code for executables including:
+* [[TRminator]] - BBF XML to HTML tool
+* Lumberjack - automated XML formatting tool
