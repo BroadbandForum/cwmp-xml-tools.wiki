@@ -1,5 +1,3 @@
-[[Category:Tools]]
-[[Category:UNH-IOL]]
 A "Protocol Droid" for converting BBF-style XML to other formats, including HTML.
 ==Overview==
 *The Threepio XML Tools framework was created by [[user:IOLjhoule|Jeff Houle]] at the [[:Category:UNH-IOL|UNH-IOL]].
