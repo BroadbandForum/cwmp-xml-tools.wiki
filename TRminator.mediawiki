@@ -1,5 +1,3 @@
-[[Category:tools]]
-[[Category:UNH-IOL]]
 ==Overview==
 TRminator is an XML tool developed by [[user:IOLjhoule|Jeff Houle]], at the UNH-IOL.
 
