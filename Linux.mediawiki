@@ -53,24 +53,3 @@ make
 
 ./report.linux --info
 </pre>
-----
-
-not working on Windows; Strawberry config problem?
-
-note: gave up on Cygwin because got missing symbol when building
-PAR:Packer and anyway don't want Cygwin because would need Cygwin
-libraries
-
-need to clean out ~/.cpan before switching to Strawberry
-
-need to install Strawberry 32-bit to C:\strawberry32
-
-update: it was inheriting SHELL, so set to empty and it is better
-builds but tests fail... still an environment problem?
-there is a note about this in the makefile
-
-update: reinstall Strawberry and do as the note says, i.e.
-build all perl modules from a non-cygwin environment; there
-is too much risk of getting stuff from the cygwin perl
-distribution, which is needed (or might be needed) for
-other purposes
