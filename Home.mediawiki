@@ -10,6 +10,10 @@ There is a [[requirements | Requirements Document]] for outlining the desired fu
 
 The tools' source code is stored and accessed via an [[SVN Repository]].
 
+Notes on installing and running the tools in various environments:
+* [[Cygwin]]
+* [[Linux]]
+
 == Information on Specific Tools ==
 The following tools currently exist:
 
