@@ -1,0 +1,48 @@
+Notes on installing and running BBF data model tools under Cygwin
+
+== Install Cygwin ==
+
+* https://cygwin.com/install.html
+
+== Install additional Cygwin packages ==
+
+* git
+* make
+* perl
+
+== Install Perl modules ==
+
+    cpan Algorithm::Diff Clone Config::IniFiles File::Compare URI::Escape XML::LibXML
+
+If this is the first time that you have used the `cpan` command you will be guided through some initial setup steps.
+
+== Clone the repository ==
+
+* Change directory to the parent of where you would like to put the tools (quite likely this will just be the default directory)
+* Type the following command
+    git clone https://github.com/BroadbandForum/cwmp-xml-tools.git
+* This will create a "cwmp-xml-tools" directory that contains all the tools
+
+== Update the PATH environment variable ==
+
+== Check the BBF report tool ==
+
+    report.pl --info
+    ccc
+
+If this command generates output similar to what is shown, then you can continue.
+
+== Earlier notes ==
+''Might be out of date now''
+
+* not working on Windows; Strawberry config problem?
+
+* note: gave up on Cygwin because got missing symbol when building PAR:Packer and anyway don't want Cygwin because would need Cygwin libraries
+
+* need to clean out ~/.cpan before switching to Strawberry
+
+* need to install Strawberry 32-bit to C:\strawberry32
+
+* update: it was inheriting SHELL, so set to empty and it is better builds but tests fail... still an environment problem?  there is a note about this in the makefile
+
+* update: reinstall Strawberry and do as the note says, i.e.  build all perl modules from a non-cygwin environment; there is too much risk of getting stuff from the cygwin perl distribution, which is needed (or might be needed) for other purposes

@@ -1,0 +1,76 @@
+Notes on installing and running BBF data model tools under Linux
+
+== Ubuntu 10.04 64-bit == 
+This is what had to be done on:
+
+<pre>
+eaea-linux64-old 2.6.32-38-generic #83-Ubuntu SMP Wed Jan 4 11:12:07 UTC 2012 x86_64 GNU/Linux
+
+$ git diff makefile
+diff --git a/Report_Tool/makefile b/Report_Tool/makefile
+index 7d65eb2..75bd2e7 100644
+--- a/Report_Tool/makefile
++++ b/Report_Tool/makefile
+@@ -23,9 +23,9 @@ DARWINL = /usr/lib/libxml2.dylib \
+           /usr/lib/libz.1.dylib
+ 
+ # Linux-specific
+-LINUXL = /usr/lib/libxml2.so \
+-         /usr/lib/libiconv.2.so \
+-         /usr/lib/libz.1.so
++LINUXL = /usr/lib/libxml2.so.2 \
++         /usr/lib/libiconv_hook.so.1 \
++         /lib/libz.so.1
+ 
+ FILES = report.$(PLATFORM) report.$(PLATFORM).info
+ 
+@@ -49,7 +49,7 @@ README.txt: report.pl
+        -./$< --help >$@
+ 
+ index.html: report.pl
+-       pod2html5.12 <$< >$@; /bin/rm -f pod2*.tmp
++       pod2html <$< >$@; /bin/rm -f pod2*.tmp
+ 
+ PERLMODULES = Algorithm::Diff Clone Config::IniFiles Data::Compare String::Tokenizer XML::LibXML
+
+----
+
+sudo apt-get install git-core
+git clone https://github.com/BroadbandForum/cwmp-xml-tools.git
+cd cwmp-xml-tools/
+cd Report_Tool/
+
+sudo apt-get install libxml2-dev
+sudo cpan Algorithm::Diff Clone Config::IniFiles Data::Compare String::Tokenizer XML::LibXML
+./report.pl --info
+
+sudo apt-get install libperl-dev
+sudo cpan PAR::Packer
+
+sudo apt-get install libiconv-hook-dev
+sudo apt-get install libiconv-hook1
+make
+
+./report.linux --info
+</pre>
+----
+
+not working on Windows; Strawberry config problem?
+
+note: gave up on Cygwin because got missing symbol when building
+PAR:Packer and anyway don't want Cygwin because would need Cygwin
+libraries
+
+need to clean out ~/.cpan before switching to Strawberry
+
+need to install Strawberry 32-bit to C:\strawberry32
+
+update: it was inheriting SHELL, so set to empty and it is better
+builds but tests fail... still an environment problem?
+there is a note about this in the makefile
+
+update: reinstall Strawberry and do as the note says, i.e.
+build all perl modules from a non-cygwin environment; there
+is too much risk of getting stuff from the cygwin perl
+distribution, which is needed (or might be needed) for
+other purposes
