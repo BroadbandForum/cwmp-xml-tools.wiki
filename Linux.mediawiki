@@ -1,5 +1,33 @@
 Notes on installing and running BBF data model tools under Linux
 
+== Don't forget ==
+
+To set your editor to vi:
+
+ % git config --global core.editor vi
+
+Set your name and email to be the same that you use with GitHub, e.g.
+
+ % git config --global user.name "Mickey Mouse"
+ % git config --global user.email mmouse@disney.com
+
+You probably want to use the SSH rather than the HTTPS clone URL.  To set it after the event:
+
+ % git remote set-url origin git@github.com:BroadbandForum/cwmp-xml-tools.git
+
+If you do this, you will want to upload an SSH public key at https://github.com/settings/ssh.
+
+You might also want to add some or all of these to your ~/.gitconfig:
+
+ [alias]
+         co = checkout
+         ci = commit
+         st = status
+         br = branch
+         hist = log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
+         type = cat-file -t
+         dump = cat-file -p
+
 == Ubuntu 10.04 64-bit == 
 This is what had to be done on:
 
