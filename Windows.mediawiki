@@ -1,0 +1,175 @@
+Notes on installing and running BBF data model tools under Windows; currently
+covers only the [[Report Tool]].
+
+If you only need to use the standalone ''report.exe'', follow the instructions
+in [https://www.broadband-forum.org/technical/download/TR-154.pdf TR-154]
+Appendix V.4.
+
+Read on if you want to run ''report.pl'' or build ''report.exe''.
+
+''Note: TR-154 includes basic instructions on running report.pl but this
+page has more detail.''
+
+== Running report.pl ==
+
+=== Install Git client ===
+
+''Note: TR-154 mentions the UNH cwmp-xml-tools Subversion repository.  This
+repository is still available but these instructions use a newer GitHub
+repository, so it is necessary to install a Git client.''
+
+* Go to https://msysgit.github.io and download the Git installer.
+
+* Run the installer.
+** In the ''Adjusting your PATH environment'' window, select the second option, i.e. ''Use Git from the Windows Command Prompt''.
+** The defaults are appropriate for everything else.
+
+=== Download BBF data model tools ===
+
+''Note: The BBF data models are hosted at
+https://github.com/BroadbandForum/cwmp-xml-tools.''
+
+* Create a ''Command Prompt'' window.
+
+* Clone the repository.
+ git clone https://github.com/BroadbandForum/cwmp-xml-tools.git
+** This creates a ''cwmp-xml-tools'' directory; its ''Report_Tool'' sub-directory contains ''report.pl''.
+
+=== Install Strawberry Perl ===
+
+* Go to http://strawberryperl.com and download the 32-bit or 64-bit installer.
+** If you also want to build ''report.exe'', you must download the 32-bit version because ''report.exe'' built with the 32-bit version will also run under 64-bit Windows (but not vice versa).
+
+* Run the installer.
+** The default installation location is C:\Strawberry but it's a good idea to install in C:\Strawberry32 or C:\Strawberry64 as appropriate.
+** If you also want to build ''report.exe'', you must install in C:\Strawberry32.
+
+=== Install Perl modules ===
+
+* Run the Strawberry CPAN Client (it's in ''StrawBerry Perl -> Tools'') and type
+ install Algorithm::Diff Clone Config::IniFiles Data::Compare String::Tokenizer XML::LibXML 
+
+** ''Note: Algorithm::Diff, Clone and XML::LibXML are probably already up to date.''
+
+=== Test report.pl ===
+
+* Change to the ''Report_Tool'' directory.
+ cd cwmp-xml-tools\Report_Tool
+* Try running the report tool (the output might be slightly different).
+ C:\Users\william\cwmp-xml-tools\Report_Tool>report.pl --info
+ (I) Author: wlupton
+ (I) Date: 2015/06/28
+ (I) Id: report.pl#401
+* If this works then things are looking good.
+** If not then there are probably some missing Perl modules, e.g. if it complains that it can't find ''A/B'' try ''install A::B'' in the CPAN Client.
+** For further advice, [https://github.com/BroadbandForum/cwmp-xml-tools/issues/new create an issue] on the GitHub site.
+
+=== Update your Path environment variable ===
+
+* It's convenient to add the ''Report_Tool'' directory to your path and we will assume that this has been done.  For example:
+ setx Path "%Path%;C:\Users\william\cwmp-xml-tools\Report_Tool"
+** Having changed the path, you will have to exit from and create a new Command Prompt window in order to use the new path.
+
+=== Run report.pl on some real files ===
+
+* Download https://www.broadband-forum.org/cwmp.zip and extract the files.
+** You can put them where you like but I suggest that you create a ''cwmp-xml-tools\Data_Models\cwmp-zip'' directory and put them there.  If you do this, the files will be in a ''cwmp-xml-tools\Data_Models\cwmp-zip\cwmp'' directory.
+
+* Change to the directory that contains the XML files. For example:
+ cd C:\Users\william\cwmp-xml-tools\Data_Models\cwmp-zip\cwmp
+
+* Try processing a real file. For example:
+ report.pl --report=html tr-181-2-9-0.xml >ignore.html
+ report.pl --diffs --report=html tr-181-2-9-0.xml >ignore.html
+
+=== Run other tools ===
+
+''Note: This section isn't specific to Windows.''
+
+* Other tools should now work too, but are not yet covered by this page.
+
+* For example, you should be able to go to the ''Data_Models'' directory and do the following:
+** Download ''cwmp.zip'' to ''cwmp-zip/cwmp.zip'' (this is the location that was recommended earlier).
+** Create a ''Standards'' sub-directory (or soft link) containing data model WTs and ILs.
+** Type ''make'' to generate fully populated ''cwmp-trs'', ''cwmp-wts'' and ''cwmp-ils'' sub-directories.
+
+== Building report.exe ==
+
+=== Installing MinGW ===
+
+''Note: If you want to build ''report.exe'', you (in addition) need a C
+compiler and various other tools.  These instructions assume that [http://www.mingw.org MinGW] is used.''
+
+* Go to http://www.mingw.org and download the installer.
+
+* Run the installer, accepting all the defaults.  This creates a ''MinGW Installer'' shortcut on the desktop and runs the MinGW Installation Manager.
+
+* In the MinGW Installation Manager, select (i.e. mark for installation) the ''mingw32-developer-toolkit'' and ''mingw32-gcc-g++'' packages.  The ''msys-base'' package gets selected automatically.
+** Select ''Installation -> Apply Changes'' and proceed to install the packages.
+
+* This will have installed perl, but we already have Strawberry Perl so, to avoid confusion, we uninstall it.
+** Select ''All Packages'', scroll down to find ''msys-perl'' (the one that is selected), and mark it for removal.
+** Select ''Installation -> Apply Changes'' and proceed to uninstall the package.
+
+* Exit from the installation manager.
+
+* Find ''C:\MinGW\msys\1.0\msys.bat'', create a shortcut, and drag it to the desktop.
+** ''Note: This shortcut can be used for launching a MinGW console.''
+
+* Use the above shortcut to create a MinGW console, cd to ''/etc'' and edit the file ''/etc/fstab.sample'' to create ''/etc/fstab'' (comment out the line that mentions ActiveState Perl).
+** ''C:\MinGW'' should now be mounted as ''/mingw''.
+
+=== Install more Perl modules ===
+
+''Note: To build report.exe you need to install the pp (Perl Packer) tool.''
+
+* Return to the Strawberry CPAN Client and do the following (this takes quite a long time):
+ install pp
+** For some reason this installs a lot of Tcl/Tk stuff... just let it!
+** At some stage (actually well after it's installed ''pp''!) you are asked a question about signature utilities.  Select the default choice.
+
+=== Build report.exe ===
+
+* In a MinGW console, go to the ''Report_Tool'' directory.  We are now in a Unix-like world, so ''C:'' is now ''/c'' and the backslashes are now forward slashes!  For example:
+ cd /c/Users/william/cwmp-xml-tools/Report_Tool
+
+* Type ''make -B'' (''-B'' forces a re-build even if ''report.exe'' is already up to date).  For example:
+ $ make -B
+ cmd \/C pp -c -x -o report.exe -l /c/strawberry32/c/bin/libxml2-2_.dll -l /c/strawberry32/c/bin/libiconv-2_.dll -l /c/strawberry32/c/bin/liblzma-5_.dll -l /c/strawberry32/c/bin/zlib1_.dll report.pl
+ C:\Users\william\AppData\Local\Temp\8Gupi0A7rZ syntax OK
+ ./report.exe --info 2>report.exe.info
+ make: [report.exe.info] Error 1 (ignored)
+** ''Error 1 (ignored)'' is "expected" and is OK.
+
+* That's it!  If you want to commit the new ''report.exe'', read on.
+
+=== Optional additional Git configuration ===
+
+''Note: You only need to consider these additional things if you will be
+pushing changes back to GitHub.''
+
+''Note: This section isn't specific to Windows.''
+
+* Configure editor.
+ git config --global core.editor vi
+
+* Configure pager.
+ git config --global core.pager 'less -+F'
+
+* Configure username and email address (change these as appropriate).
+ git config --global user.name "Mickey Mouse"
+ git config --global user.email mmouse@disney.com
+
+* Configure use of SSH.
+ git remote set-url origin git@github.com:BroadbandForum/cwmp-xml-tools.git
+** If you do the above, you will need to generate and upload an SSH public key at https://github.com/settings/ssh.
+
+* Add the following useful aliases (from http://githowto.com/aliases) to .gitconfig in your home directory (create the file if it doesn't already exist).
+ [alias]
+         co = checkout
+         ci = commit
+         st = status
+         br = branch
+         hist = log --pretty=format:\"%h %ad | %s%d [%an]\" --graph --date=short
+         type = cat-file -t
+         dump = cat-file -p
