@@ -10,7 +10,9 @@ Read on if you want to run ''report.pl'' or build ''report.exe''.
 
 === Install Git client ===
 
-''Note: TR-154 mentions the UNH cwmp-xml-tools Subversion repository.  This repository is still available but these instructions use a newer GitHub repository, so it is necessary to install a Git client.''
+''Note: TR-154 mentions the UNH cwmp-xml-tools Subversion repository.  This repository is still available but these instructions use a newer GitHub repository.''
+
+''Note: It's possible to download a GitHub repository as a ZIP file, but it's much easier to use Git in the long term, because it makes it so much easier to maintain an up-to-date local copy of the repository.''
 
 * Go to https://msysgit.github.io and download the Git installer.
 
