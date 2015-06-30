@@ -91,7 +91,7 @@ Read on if you want to run ''report.pl'' or build ''report.exe''.
 
 == Building report.exe ==
 
-=== Installing MinGW ===
+=== Install MinGW ===
 
 ''Note: If you want to build ''report.exe'', you (in addition) need a C compiler and various other tools.  These instructions assume that [http://www.mingw.org MinGW] is used.''
 
