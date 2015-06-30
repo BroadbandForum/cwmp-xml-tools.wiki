@@ -154,9 +154,8 @@ Read on if you want to run ''report.pl'' or build ''report.exe''.
  git config --global user.name "Mickey Mouse"
  git config --global user.email mmouse@disney.com
 
-* Configure use of SSH.
+* Configure use of SSH. If you do the above, you will need to generate and upload an SSH public key at https://github.com/settings/ssh.
  git remote set-url origin git@github.com:BroadbandForum/cwmp-xml-tools.git
-* If you do the above, you will need to generate and upload an SSH public key at https://github.com/settings/ssh.
 
 * Add the following useful aliases (from http://githowto.com/aliases) to .gitconfig in your home directory (create the file if it doesn't already exist).
  [alias]
