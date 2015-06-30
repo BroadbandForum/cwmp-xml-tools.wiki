@@ -42,9 +42,10 @@ Read on if you want to run ''report.pl'' or build ''report.exe''.
 === Install Perl modules ===
 
 * Run the Strawberry CPAN Client (it's in ''StrawBerry Perl -> Tools'') and type
- install Algorithm::Diff Clone Config::IniFiles Data::Compare String::Tokenizer XML::LibXML 
+ install Config::IniFiles Data::Compare String::Tokenizer
 
-** ''Note: Algorithm::Diff, Clone and XML::LibXML are probably already up to date.''
+* If, later on, you have problems with missing modules, use this command instead
+ install Algorithm::Diff Clone Config::IniFiles Data::Compare String::Tokenizer XML::LibXML 
 
 === Test report.pl ===
 
