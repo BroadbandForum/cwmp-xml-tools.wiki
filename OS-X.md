@@ -45,3 +45,5 @@ After following the previous instructions you should now be able to run the repo
 If you need further help on using the report tool you can run the `pod2html` tool on the `report.pl` file in order to generate an HTML file with the synopsis of the command like
 
 > pod2html report.pl --outfile=report.html
+
+Also please have a look at the extensive user guide in [TR-154](https://www.broadband-forum.org/technical/download/TR-154.pdf).
