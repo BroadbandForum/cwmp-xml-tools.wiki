@@ -1,14 +1,10 @@
-''Note: This Wiki has been moved, with only minimal edits, from https://tr69xmltool.iol.unh.edu/w/index.php/Main_Page.  Some parts of it don't work, e.g. images are missing, others are out of date, and others refer to the SVN repository rather than to the GitHub repository.''
-
-[[https://tr69xmltool.iol.unh.edu/images/Broadband_forum_logo.gif]]
-
 == Overview ==
 
 This wiki has been created to host information relevant to the set of XML tools used to maintain the Broadband Forum's XML Schema used for the TR-069 CPE WAN Management protocol.
 
-There is a [[requirements | Requirements Document]] for outlining the desired functionality of the tools.
+There is a [[Requirements|Requirements Document]] for outlining the desired functionality of the tools.
 
-The tools' source code is stored and accessed via an [[SVN Repository]].
+The tools' source code is stored and accessed via GitHub.
 
 Notes on installing and running the tools in various environments:
 * [[Linux]]
@@ -19,14 +15,9 @@ Notes on installing and running the tools in various environments:
 The following tools currently exist:
 
 * The "[[Report Tool]]"
-** Created by [[User:Wlupton|William Lupton]]
+** Created by William Lupton
 ** Primarily consists of Perl code.
 
 * [[ReportGUI]] a graphical interface for the Report Tool on Windows
-** Created by [[User:KWich|Klaus Wich]]
+** Created by Klaus Wich
 ** provides an Windows installer for the Report Tool and the GUI
-
-* [[TRminator]]
-** Created by [[User:IOLjhoule|Jeff Houle]]
-** Written in Java.
-** Built upon the [[Threepio]] framework.

@@ -1,4 +1,4 @@
-* a version of this tool has been uploaded to the [[SVN Repository]] (in a ''Report_Tool'' sub-directory)
+* a version of this tool has been uploaded to GitHub (in a ''Report_Tool'' sub-directory)
 
 * the tool, ''report.pl'', is written in perl; there are also standalone Windows Cygwin and native binaries ''report.cygwin.exe'' and ''report.exe'' (which should always be in sync with the perl version)
 

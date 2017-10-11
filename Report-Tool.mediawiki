@@ -4,7 +4,7 @@ The ''BBF Report Tool'' is a ''perl'' program that generates reports from [http:
 
 Reports of various formats can be generated, but it is most common to generate HTML.  HTML generated using the ''BBF Report Tool'' is published on the Broadband Forum [http://www.broadband-forum.org/cwmp.php CWMP page].
 
-The ''BBF Report Tool'' is distributed as ''[https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/Report_Tool/report.pl report.pl]'', as a Windows executable ''[https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/Report_Tool/report.exe report.exe]'', as a Mac OS X executable ''[https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/Report_Tool/report.darwin report.darwin]'' and as [[User:KWich|Klaus Wich]]'s packaged Windows [[ReportGUI]].
+The ''BBF Report Tool'' is distributed as ''report.pl'', as a Windows executable ''report.exe'', as a Mac OS X executable ''report.darwin'' and as Klaus Wich's packaged Windows [[ReportGUI]].
 
 For example, this is how to use ''report.pl'' to generate an HTML report on the [http://www.broadband-forum.org/technical/download/TR-181_Issue-2_Amendment-2.pdf TR-181 Issue 2 Amendment 2] data model (this assumes that all the necessary DM Instances are in the current directory).
 
@@ -19,6 +19,6 @@ For example, this is how to use ''report.pl'' to generate an HTML report on the 
 
 The URNs and numbers indicate where the various objects and parameters were originally defined.  The resulting HTML can be found [http://www.broadband-forum.org/cwmp/tr-181-2-2-0.html here].
 
-The ''BBF Report Tool'' supports many options, e.g. to control the report format, to highlight the differences between two files, or to request more pedantic warnings.  ''report.pl --help'' outputs an explanation of all of the options.  The options are also listed [https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/Report_Tool/index.html here].
+The ''BBF Report Tool'' supports many options, e.g. to control the report format, to highlight the differences between two files, or to request more pedantic warnings.  ''report.pl --help'' outputs an explanation of all of the options.
 
-The BBF ''Report Tool'' was written by and is maintained by [[User:Wlupton|William Lupton]].
+The BBF ''Report Tool'' was written by and is maintained by William Lupton.

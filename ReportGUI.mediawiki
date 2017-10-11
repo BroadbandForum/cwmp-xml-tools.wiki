@@ -6,9 +6,9 @@ ReportGUI is a graphical front-end for the BBF [[Report Tool]] to generate repor
 ==Installation==
 The tool comes as an Windows installer ReportGuiSetup.exe, which also includes the BBF [[Report Tool]] as an Windows executable. For installation execute the installer and follow the instructions.
 
-The installer file ReportGuiSetup.exe can be downloaded form the subversion directory [https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/ReportGui/ReportGuiSetup.exe here].
+The installer file ReportGuiSetup.exe can be downloaded from GitHub.
 
-Please check the [https://tr69xmltool.iol.unh.edu/repos/cwmp-xml-tools/ReportGui/README.txt Readme] file for history and latest changes.
+Please check the README.txt file for history and latest changes.
 
 ==Usage==
 
