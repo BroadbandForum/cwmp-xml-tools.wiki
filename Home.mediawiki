@@ -1,3 +1,5 @@
+''Note: Some existing documents, e.g. TR-154, mention the UNH cwmp-xml-tools Subversion repository.  This repository is no longer available. These instructions assume the newer GitHub repository.''
+
 == Overview ==
 
 This wiki has been created to host information relevant to the set of XML tools used to maintain the Broadband Forum's XML Schema used for the TR-069 CPE WAN Management protocol.
